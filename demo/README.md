@@ -22,3 +22,11 @@ npx remotion render src/index.ts TasterHook out/taster_540.mp4 --scale=0.5
 ffmpeg -i out/taster_540.mp4 -vf scale=480:854:flags=lanczos -c:v libx264 -crf 18 -c:a aac demo.mp4
 ```
 Font: Bangers (SIL OFL, `starter/public/Bangers-OFL.txt`). There is no voiceover: the captions carry the hook; add your own narration later.
+
+## hook5_taster_480p.mp4 (5 s hook, same length as the reference hook)
+
+"He tasted every dish before the emperor... and the emperor still died."
+One continuous camera (no cuts): punch on "every dish", drone flight to a symmetric emperor-and-guards frame,
+push-in while he drinks, punch on "died.", then a backward fly-back down the hall that follows the flying cup
+to the taster's sly smile at the lens. Composition `Hook5` (`starter/src/hook5/`), sound from
+`starter/tools/make_hook5_sfx.py` (all synthesised), voice: free TTS (en-US-GuyNeural), trimmed and timed.

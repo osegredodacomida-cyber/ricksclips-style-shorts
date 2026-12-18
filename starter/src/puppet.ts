@@ -8,10 +8,11 @@
 import * as THREE from "three";
 import { makeCanvas } from "./anim";
 
-export type Face = "calm" | "shock" | "grin" | "angry" | "chew" | "smug" | "sick";
+export type Face = "calm" | "shock" | "grin" | "angry" | "chew" | "smug" | "sick" | "yum" | "smirk";
 export type Pose = {
   yaw?: number;        // body turn in radians (0 = facing camera). Needs a reason in the scene.
   lean?: number;       // radians, forward/back lean of the whole card
+  roll?: number;       // radians, sideways slump of the whole card
   sx?: number; sy?: number; // squash and stretch (1 = rest)
   armL?: [number, number]; armR?: [number, number]; // shoulder, elbow in radians (0 = hanging)
   headTilt?: number;   // radians
@@ -19,7 +20,9 @@ export type Pose = {
 };
 export type PuppetOpts = {
   robe: string; trim: string; skin?: string; height?: number; seed?: number;
-  hair?: "topknot" | "bald" | "cap"; hairColor?: string; wide?: number;
+  hair?: "topknot" | "bald" | "cap" | "crown"; hairColor?: string; wide?: number;
+  stick?: boolean; // reference style: thin black stick arms with black dot hands
+  plain?: boolean;  // reference robe: plain cloth, no dot motif / front stripe; white V collar + belt instead
 };
 
 const INK = "#2b1b24"; // plum ink, never pure black
@@ -63,10 +66,36 @@ function drawHead(face: Face, o: PuppetOpts): HTMLCanvasElement {
     g.beginPath(); g.ellipse(cx, cy - ry + 50, rx * 0.95, 80, 0, Math.PI, 0); g.fill();
     if (o.hair === "topknot") { g.beginPath(); g.arc(cx, cy - ry - 18, 42, 0, 7); g.fill(); }
     if (o.hair === "cap") { g.fillRect(cx - rx * 0.9, cy - ry + 30, rx * 1.8, 34); }
+    if (o.hair === "crown") { // gold crown with points and a red jewel
+      g.fillStyle = "#f2c230"; g.beginPath(); g.moveTo(cx - 120, cy - ry + 40); g.lineTo(cx - 120, cy - ry - 30); g.lineTo(cx - 70, cy - ry + 5); g.lineTo(cx, cy - ry - 55); g.lineTo(cx + 70, cy - ry + 5); g.lineTo(cx + 120, cy - ry - 30); g.lineTo(cx + 120, cy - ry + 40); g.closePath(); g.fill();
+      g.strokeStyle = INK; g.lineWidth = 8; g.stroke();
+      g.fillStyle = "#d8262a"; g.beginPath(); g.arc(cx, cy - ry + 12, 16, 0, 7); g.fill();
+      g.fillStyle = "rgba(255,255,255,0.7)"; g.fillRect(cx - 100, cy - ry + 18, 60, 8);
+    }
   }
   inkPath(g, p, 9, s);
   // eyes
   const ey = cy - 10, ex = 70;
+  if (face === "yum" || face === "smirk") {
+    const my = cy + 110;
+    if (face === "yum") { // eyes closed in happy arcs, big content smile: he loves his food
+      for (const sx of [-1, 1]) inkPath(g, [[cx + sx * 70 - 36, cy - 4], [cx + sx * 70, cy - 30], [cx + sx * 70 + 36, cy - 4]], 12, s + sx);
+      g.fillStyle = INK; g.beginPath(); g.ellipse(cx, my - 14, 70, 40, 0, 0, Math.PI); g.fill();
+      g.fillStyle = "#f07a8a"; g.beginPath(); g.ellipse(cx, my + 12, 34, 12, 0, 0, Math.PI); g.fill();
+    } else { // sly: half-lidded eyes looking at the lens, one brow up, one-sided smile
+      for (const sx of [-1, 1]) {
+        const x0 = cx + sx * 70, ey = cy - 10;
+        g.fillStyle = "#fff"; g.beginPath(); g.ellipse(x0, ey, 40, 44, 0, 0, 7); g.fill();
+        inkPath(g, ellipsePts(x0, ey, 40, 44, 40), 6, s + sx);
+        g.fillStyle = INK; g.beginPath(); g.arc(x0 + 8, ey + 10, 15, 0, 7); g.fill();
+        g.fillStyle = skin; g.fillRect(x0 - 46, ey - 50, 92, 40); inkPath(g, [[x0 - 40, ey - 10], [x0 + 40, ey - 12]], 8, s);
+        const by = sx > 0 ? ey - 92 : ey - 66; inkPath(g, [[x0 - 34, by + (sx > 0 ? 10 : 0)], [x0 + 34, by - (sx > 0 ? 8 : 0)]], 12, s);
+      }
+      inkPath(g, [[cx - 50, my + 4], [cx + 10, my + 8], [cx + 62, my - 18]], 10, s);
+    }
+    g.fillStyle = "rgba(255,255,255,0.85)"; g.beginPath(); g.ellipse(cx - 95, cy - 120, 34, 16, -0.6, 0, 7); g.fill();
+    return c;
+  }
   if (face === "sick") {
     g.fillStyle = "rgba(120,200,90,0.42)"; g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.fill();
     for (const sx of [-1, 1]) { const x0 = cx + sx * ex; inkPath(g, [[x0 - 30, ey - 30], [x0 + 30, ey + 30]], 13, s); inkPath(g, [[x0 + 30, ey - 30], [x0 - 30, ey + 30]], 13, s + 1); }
@@ -114,11 +143,19 @@ function drawRobe(o: PuppetOpts): HTMLCanvasElement {
     g.fillStyle = `rgba(${i % 2 ? "255,255,255" : "0,0,0"},0.035)`;
     g.fillRect((i * 97) % 1024, (i * 53) % 512, 120, 60);
   }
-  // front opening and sash: they slide around when the body turns
-  g.fillStyle = o.trim; g.fillRect(492, 0, 40, 512); g.fillRect(0, 250, 1024, 46);
-  // a repeated motif makes the turn readable
-  g.fillStyle = "rgba(255,230,160,0.55)";
-  for (let x = 40; x < 1024; x += 128) for (let y = 360; y < 512; y += 90) { g.beginPath(); g.arc(x, y, 14, 0, 7); g.fill(); }
+  if (o.plain) {
+    // reference hero robe: white crossed collar (a "V" at the neck) and a belt; the folds make the turn readable
+    g.fillStyle = "#f4f1ea"; g.strokeStyle = INK; g.lineWidth = 6;
+    g.beginPath(); g.moveTo(452, 0); g.lineTo(512, 120); g.lineTo(572, 0); g.lineTo(546, 0); g.lineTo(512, 74); g.lineTo(478, 0); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = o.trim; g.fillRect(0, 238, 1024, 34);
+    g.fillStyle = "rgba(0,0,0,0.25)"; g.fillRect(0, 268, 1024, 4);
+  } else {
+    // front opening and sash: they slide around when the body turns
+    g.fillStyle = o.trim; g.fillRect(492, 0, 40, 512); g.fillRect(0, 250, 1024, 46);
+    // a repeated motif makes the turn readable
+    g.fillStyle = "rgba(255,230,160,0.55)";
+    for (let x = 40; x < 1024; x += 128) for (let y = 360; y < 512; y += 90) { g.beginPath(); g.arc(x, y, 14, 0, 7); g.fill(); }
+  }
   // folds
   g.strokeStyle = "rgba(0,0,0,0.18)"; g.lineWidth = 6;
   for (let x = 64; x < 1024; x += 128) { g.beginPath(); g.moveTo(x, 300); g.lineTo(x + 10, 512); g.stroke(); }
@@ -164,7 +201,7 @@ export class Puppet {
 
   constructor(public o: PuppetOpts) {
     const H = (this.H = o.height ?? 1.7), W = o.wide ?? 1;
-    for (const f of ["calm", "shock", "grin", "angry", "chew", "smug", "sick"] as Face[]) {
+    for (const f of ["calm", "shock", "grin", "angry", "chew", "smug", "sick", "yum", "smirk"] as Face[]) {
       const t = new THREE.CanvasTexture(drawHead(f, o)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
       this.faces[f] = t;
     }
@@ -194,14 +231,15 @@ export class Puppet {
       foot.scale.set(1.5, 0.6, 1); foot.position.set(sx * r * 0.45, H * 0.012, 0.02); foot.castShadow = true; this.card.add(foot);
     }
     // arms: sleeve (robe colour) + dot hand
-    const sleeve = new THREE.MeshLambertMaterial({ color: o.robe });
-    const skinM = new THREE.MeshLambertMaterial({ color: o.skin ?? "#fbf7f2" });
+    const sleeve = new THREE.MeshLambertMaterial({ color: o.stick ? INK : o.robe });
+    const skinM = new THREE.MeshLambertMaterial({ color: o.stick ? INK : (o.skin ?? "#fbf7f2") });
+    const aw = o.stick ? 0.45 : 1; // stick arms are thin
     for (const sx of [-1, 1]) {
       const pivot = new THREE.Group(); pivot.position.set(sx * r * 0.95, H * 0.52, 0.03);
-      const up = new THREE.Mesh(new THREE.CapsuleGeometry(H * 0.034, H * 0.13, 4, 10), sleeve); up.position.y = -H * 0.08;
+      const up = new THREE.Mesh(new THREE.CapsuleGeometry(H * 0.034 * aw, H * 0.13, 4, 10), sleeve); up.position.y = -H * 0.08;
       const elbow = new THREE.Group(); elbow.position.y = -H * 0.16;
-      const lo = new THREE.Mesh(new THREE.CapsuleGeometry(H * 0.04, H * 0.11, 4, 10), sleeve) // sleeve widens to the cuff; lo.position.y = -H * 0.07;
-      const hand = new THREE.Mesh(new THREE.SphereGeometry(H * 0.052, 16, 12), skinM); // round dot hand hand.position.y = -H * 0.15;
+      const lo = new THREE.Mesh(new THREE.CapsuleGeometry(H * 0.04 * aw, H * 0.11, 4, 10), sleeve); lo.position.y = -H * 0.07; // sleeve widens to the cuff
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(H * 0.052 * (o.stick ? 0.62 : 1), 16, 12), skinM); hand.position.y = -H * 0.15; // round dot hand
       const hg = new THREE.Group(); hg.position.copy(hand.position);
       for (const m of [up, lo, hand]) m.castShadow = true;
       elbow.add(lo, hand, hg); pivot.add(up, elbow); this.card.add(pivot);
@@ -238,6 +276,7 @@ export class Puppet {
     this.robeTex.offset.x = 0.25 - yaw / (Math.PI * 2);           // the pattern slides around the cylinder
     this.body.scale.x = 0.62 + 0.38 * Math.abs(Math.cos(yaw));    // turns like a door
     this.card.rotation.x = p.lean ?? 0;
+    this.card.rotation.z = p.roll ?? 0;
     this.card.scale.set(p.sx ?? 1, p.sy ?? 1, 1);
     this.head.rotation.z = p.headTilt ?? 0;
     this.head.position.y = this.H * (0.74 - 0.12 * (p.headDrop ?? 0));

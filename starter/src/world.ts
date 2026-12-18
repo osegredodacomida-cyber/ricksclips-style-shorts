@@ -8,9 +8,9 @@
 import * as THREE from "three";
 import { hash, makeCanvas } from "./anim";
 
-type Paint = { base: string; tones: string[]; kind: "tiles" | "lacquer" | "wood" | "plaster" | "stone"; rep?: [number, number] };
+export type Paint = { base: string; tones: string[]; kind: "tiles" | "lacquer" | "wood" | "plaster" | "stone"; rep?: [number, number] };
 
-function paintTexture(p: Paint, seed = 1) {
+export function paintTexture(p: Paint, seed = 1) {
   const [c, g] = makeCanvas(512, 512);
   g.fillStyle = p.base; g.fillRect(0, 0, 512, 512);
   // painted blotches in the given tones (the painterly look)
