@@ -112,12 +112,11 @@ const creep = (c: { p: THREE.Vector3; l: THREE.Vector3; fov: number }, frames: n
   c.p.add(c.l.clone().sub(c.p).normalize().multiplyScalar(rate * frames)); return c;
 };
 export function cameraAt(f: number, cam: THREE.PerspectiveCamera) {
-  const TR0 = 25, TR1 = 49, PUSH0 = 49, PUSH1 = 97;
+  const TR0 = 31, TR1 = 57, PUSH0 = 57, PUSH1 = 97;
   const at = (k: Key, frames: number, rate: number) => { const c = creep({ p: V(k.p), l: V(k.l), fov: k.fov }, frames, rate); return { p: c.p.toArray(), l: c.l.toArray(), fov: c.fov }; };
   let c;
-  if (f < B.PUNCH) c = seg(f, -6, B.PUNCH, K.home0, K.home1, minJerk);                                  // already moving at f0
-  else if (f < TR0) c = creep(seg(f, B.PUNCH, B.PUNCH + 10, K.home1, K.bowl, easeOutPunch), Math.max(0, f - B.PUNCH - 10), 0.004);
-  else if (f < TR1) c = seg(f, TR0, TR1, at(K.bowl, TR0 - B.PUNCH - 10, 0.004), K.court, minJerk, [0.4, 2.9, 3.4]); // drone rise up and past his shoulder, down the hall
+  if (f < TR0) c = seg(f, -8, TR0, K.home0, K.bowl, minJerk);                                           // one slow, calm push in on the taster (already moving at f0)
+  else if (f < TR1) c = seg(f, TR0, TR1, K.bowl, K.court, minJerk, [0.4, 2.9, 3.4]); // drone rise up and past his shoulder, down the hall
   else if (f < PUSH0) c = creep(seg(f, TR1, TR1 + 1, K.court, K.court, minJerk), f - TR1, 0.008);
   else if (f < B.FALL) c = seg(f, PUSH0, PUSH1, at(K.court, PUSH0 - TR1, 0.008), K.emp, minJerk);     // slow push in while he drinks
   else if (f < B.BACK) { const from = seg(B.FALL, PUSH0, PUSH1, at(K.court, PUSH0 - TR1, 0.008), K.emp, minJerk); c = seg(f, B.FALL, B.FALL + 9, { p: from.p.toArray(), l: from.l.toArray(), fov: from.fov }, K.died, easeOutPunch); } // punch on "died."
@@ -148,15 +147,14 @@ const mix2 = (a: [number, number], b: [number, number], t: number): [number, num
 function poseTaster(f: number, Wd: World, cam: THREE.Camera) {
   const T = Wd.taster;
   const bowlHold = reach(...rel(T, 0, -0.02, 0.42), -1);
-  // spoon cycle: bowl -> mouth every 10 f, greedy; he chews on the way back
-  const cyc = (f % 10) / 10, up = Math.sin(cyc * Math.PI);
+  // spoon cycle: bowl -> mouth every 20 f (calm, savouring); the spoon reaches his mouth on "tasted" (f6) and "before" (f26)
+  const cyc = ((f + 4) % 20) / 20, up = Math.sin(cyc * Math.PI);
   const mouth = rel(T, 1, 0.02, 0.63), bowlPt = rel(T, 1, -0.02, 0.45);
   let armR = reach(lerp(bowlPt[0], mouth[0], up), lerp(bowlPt[1], mouth[1], up), 1);
   let armL = bowlHold;
-  let face: Face = Math.floor(f / 5) % 2 ? "chew" : "yum";
-  let sy = 1 + 0.07 * Math.sin(f * 1.1), headTilt = 0.12 * Math.sin(f * 0.55), lean = 0.05 * Math.sin(f * 0.27), yaw = 0;
+  let face: Face = up > 0.55 ? "yum" : "chew";   // eyes close with pleasure as the spoon arrives, chews on the way back
+  let sy = 1 + 0.035 * Math.sin(f * 0.31), headTilt = 0.07 * Math.sin(f * 0.16), lean = 0.035 * Math.sin(f * 0.12), yaw = 0;
   // "every dish": a fast greedy double spoonful, eyes closed with pleasure (the sentence = what we see)
-  if (f >= W.every && f < W.before) { face = f < W.dish ? "chew" : "yum"; sy += 0.04 * Math.sin(f * 2.2); }
   // when the camera comes back: he stops, lowers the spoon, looks at the lens and smiles slyly (the clue: he did it)
   if (f >= B.SMIRK - 8) {
     const k = hit(f, B.SMIRK - 6, { antic: 3, act: 2, settle: 8, dip: 0.15, over: 0.25 });

@@ -130,10 +130,10 @@ def cup_hit():   # gold cup on stone: metallic ping + knock
 
 
 # ---- effects pinned to frames (word clock W / beats B in src/hook5/direction5.ts)
-for f in [2, 12, 22, 32]:
-    at(f, slurp(), 0.5)                       # taster sips on the spoon cycle
-for f in [7, 27]:
-    at(f, chomp(), 0.4)
+for f in [4, 24, 44]:
+    at(f, slurp(), 0.5)                       # taster sips as the spoon reaches his mouth
+for f in [13]:
+    at(f, chomp(), 0.35)
 at(72, gulp(), 0.8); at(78, gulp(), 0.5)    # emperor drinks
 at(86, gasp(), 0.55)                        # shock
 at(92, choke(), 0.5)                        # sick, hand to throat
