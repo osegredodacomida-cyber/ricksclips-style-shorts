@@ -16,7 +16,7 @@ const Scene: React.FC = () => {
   const f = useCurrentFrame();
   const { scene, camera, gl } = useThree();
   const Wd = useMemo(makeWorld, []);
-  gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.2;
+  gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.95;
   gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap;
   scene.background = Wd.room.scene.background; scene.fog = Wd.room.scene.fog;
   if (!scene.children.includes(Wd.room.scene)) scene.add(Wd.room.scene);

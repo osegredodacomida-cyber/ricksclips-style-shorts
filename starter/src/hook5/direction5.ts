@@ -10,8 +10,10 @@
 //   ref 5.13 first reward (the court laughs)       -> f126 the taster's sly smile at the lens (he did it)
 // Word clock (frames) from the voice track public/hook5_vo.wav.
 import * as THREE from "three";
-import { buildThroneRoom } from "./world5";
-import { Puppet, type Face } from "../puppet";
+import { buildRomanHall } from "./world6";
+import type { Face } from "../puppet";
+import { Bean } from "./bean";
+type Puppet = Bean;
 import { clamp, hit, idle, lerp, minJerk, wobble } from "../anim";
 
 export const DURATION = 150;
@@ -64,13 +66,15 @@ function spear() {
 }
 
 export function makeWorld() {
-  const room = buildThroneRoom();
+  const room = buildRomanHall();
   const D = room.DAIS;
   // reference look: blue robe hero, emperor in dark royal robe with gold crown, guards in red with grey helmets
-  const taster = new Puppet({ robe: "#2f5fc4", trim: "#f0b52c", hair: "topknot", height: 1.6, seed: 3, stick: true, plain: true });
-  const emperor = new Puppet({ robe: "#3a2a5e", trim: "#f0b52c", hair: "crown", height: 1.8, seed: 11, wide: 1.15, stick: true, plain: true });
-  const guardA = new Puppet({ robe: "#b8262a", trim: "#5a5a66", hair: "cap", hairColor: "#6a7280", height: 1.75, seed: 5, stick: true });
-  const guardB = new Puppet({ robe: "#b8262a", trim: "#5a5a66", hair: "cap", hairColor: "#6a7280", height: 1.72, seed: 14, stick: true });
+  // our own cast (bean bodies, long ink legs): taster in a mustard tunic with a napkin, round emperor in a purple toga
+  // with a gold laurel, legionary guards with red crests
+  const taster = new Bean({ outfit: "taster", tunic: "#e9b23a", accent: "#b8322a", height: 1.55, seed: 3 });
+  const emperor = new Bean({ outfit: "emperor", tunic: "#6a2d8c", accent: "#e9c24a", height: 1.7, wide: 1.45, seed: 11, stubble: true });
+  const guardA = new Bean({ outfit: "guard", tunic: "#b8262a", accent: "#e0b04a", height: 1.75, seed: 5, moustache: true });
+  const guardB = new Bean({ outfit: "guard", tunic: "#b8262a", accent: "#e0b04a", height: 1.72, seed: 14 });
   taster.group.position.set(-0.95, 0, 1.55);
   emperor.group.position.set(0, D, -5.0);
   guardA.group.position.set(-0.98, D, -4.8);
@@ -90,13 +94,13 @@ export type World = ReturnType<typeof makeWorld>;
 // hook punch (speed 2, 11, 30, 67, 53, 8 px/f); glides are symmetric; holds creep (never a dead camera).
 type Key = { p: number[]; l: number[]; fov: number };
 const K: Record<string, Key> = {
-  home0: { p: [-0.62, 1.32, 5.05], l: [-1.0, 1.02, 1.5], fov: 40 },
+  home0: { p: [-0.62, 1.4, 5.05], l: [-1.0, 1.1, 1.5], fov: 40 },
   home1: { p: [-0.7, 1.3, 4.6], l: [-1.0, 1.03, 1.5], fov: 40 },
-  bowl: { p: [-0.84, 1.2, 3.6], l: [-0.96, 0.98, 1.5], fov: 40 },           // punch: face + gold bowl, ~25 % of the frame
+  bowl: { p: [-0.84, 1.3, 3.6], l: [-0.96, 1.08, 1.5], fov: 40 },           // punch: face + gold bowl, ~25 % of the frame
   court: { p: [0, 2.05, 0.6], l: [0, 1.42, -5.0], fov: 46 },                 // symmetric emperor + guards + throne (reference 2.27-3.07 s)
   emp: { p: [0, 1.82, -1.55], l: [0, 1.5, -5.0], fov: 40 },                  // he drinks: medium, guards at the edges
   died: { p: [0, 1.62, -2.65], l: [0, 1.3, -5.0], fov: 40 },
-  homeEnd: { p: [-0.5, 1.4, 4.05], l: [-0.9, 1.08, 1.55], fov: 40 },         // back to the frame-0 framing: taster full figure
+  homeEnd: { p: [-0.5, 1.48, 4.05], l: [-0.9, 1.16, 1.55], fov: 40 },         // back to the frame-0 framing: taster full figure
 };
 const V = (a: number[]) => new THREE.Vector3(a[0], a[1], a[2]);
 const easeOutPunch = (t: number) => 1 - Math.pow(1 - clamp(t), 3.2);        // front-loaded: peak speed in the first frames
@@ -133,10 +137,12 @@ export function cameraAt(f: number, cam: THREE.PerspectiveCamera) {
 }
 
 // ------------------------------------------------------------------ ACTING
-const SH = (p: Puppet, side: 0 | 1) => ({ x: (side ? 1 : -1) * p.halfWidth * 0.95 / p.H, y: 0.52 });
-const rel = (p: Puppet, side: 0 | 1, x: number, y: number) => { const s = SH(p, side); return [x - s.x, y - s.y] as const; };
+const SH = (p: Puppet, side: 0 | 1) => ({ x: (side ? 1 : -1) * p.halfWidth * 0.92 / p.H, y: p.shoulderY });
+// acting targets were written for the old card body (shoulder 0.52, mouth 0.63); map them onto the bean body
+const MAPY = (y: number) => 0.1 + 1.095 * y;
+const rel = (p: Puppet, side: 0 | 1, x: number, y: number) => { const s = SH(p, side); return [x - s.x, MAPY(y) - s.y] as const; };
 function reach(tx: number, ty: number, bendOut: number): [number, number] {
-  const L1 = 0.16, L2 = 0.15;
+  const L1 = 0.15, L2 = 0.14;
   const d = clamp(Math.hypot(tx, ty), 0.02, L1 + L2 - 0.001);
   const cph = clamp((d * d - L1 * L1 - L2 * L2) / (2 * L1 * L2), -1, 1);
   const phi = bendOut * Math.acos(cph);
@@ -201,7 +207,7 @@ function poseEmperor(f: number, Wd: World, cam: THREE.Camera) {
     face = "sick";
     const k = hit(f, B.FALL - 3, { antic: 3, act: 3, settle: 10, dip: 0.15, over: 0.18 });
     const kk = clamp(k, -0.2, 1.2);
-    lean = -0.22 * kk; roll = 0.26 * kk; sy = 1 - 0.14 * kk; headDrop = 0.25 * clamp(k, 0, 1); // slumps sideways into the throne
+    lean = -0.22 * kk; roll = 0.19 * kk; sy = 1 - 0.14 * kk; headDrop = 0.25 * clamp(k, 0, 1); // slumps sideways into the throne
     headTilt = 0.35 * clamp(k, 0, 1.1) + 0.05 * wobble(f, B.FALL + 6, 0.5, 6);
     armL = mix2(armL, [-1.9, -0.4], clamp(kk, 0, 1)); armR = mix2(armR, [1.9, 0.4], clamp(kk, 0, 1));
     const tw = Math.max(0, wobble(f, 118, 0.9, 3)) + Math.max(0, wobble(f, 136, 0.9, 3));
