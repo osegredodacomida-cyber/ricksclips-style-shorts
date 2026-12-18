@@ -3,3 +3,5 @@ out/
 *.mp4
 __pycache__/
 quieto_ref.json
+build/
+!demo/*.mp4

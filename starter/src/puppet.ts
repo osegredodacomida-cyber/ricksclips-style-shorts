@@ -8,7 +8,7 @@
 import * as THREE from "three";
 import { makeCanvas } from "./anim";
 
-export type Face = "calm" | "shock" | "grin" | "angry" | "chew" | "smug";
+export type Face = "calm" | "shock" | "grin" | "angry" | "chew" | "smug" | "sick";
 export type Pose = {
   yaw?: number;        // body turn in radians (0 = facing camera). Needs a reason in the scene.
   lean?: number;       // radians, forward/back lean of the whole card
@@ -67,6 +67,15 @@ function drawHead(face: Face, o: PuppetOpts): HTMLCanvasElement {
   inkPath(g, p, 9, s);
   // eyes
   const ey = cy - 10, ex = 70;
+  if (face === "sick") {
+    g.fillStyle = "rgba(120,200,90,0.42)"; g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.fill();
+    for (const sx of [-1, 1]) { const x0 = cx + sx * ex; inkPath(g, [[x0 - 30, ey - 30], [x0 + 30, ey + 30]], 13, s); inkPath(g, [[x0 + 30, ey - 30], [x0 - 30, ey + 30]], 13, s + 1); }
+    const my = cy + 105;
+    g.fillStyle = INK; g.beginPath(); g.ellipse(cx, my, 62, 30, 0, 0, 7); g.fill();
+    g.fillStyle = "#f07a8a"; g.beginPath(); g.ellipse(cx + 18, my + 34, 30, 40, 0.2, 0, 7); g.fill(); inkPath(g, ellipsePts(cx + 18, my + 34, 30, 40, 30), 6, s);
+    g.fillStyle = "rgba(255,255,255,0.85)"; g.beginPath(); g.ellipse(cx - 95, cy - 120, 34, 16, -0.6, 0, 7); g.fill();
+    return c;
+  }
   const big = face === "shock" ? 1.35 : 1;
   for (const sx of [-1, 1]) {
     g.fillStyle = "#fff"; g.beginPath(); g.ellipse(cx + sx * ex, ey, 40 * big, 48 * big, 0, 0, 7); g.fill();
@@ -155,7 +164,7 @@ export class Puppet {
 
   constructor(public o: PuppetOpts) {
     const H = (this.H = o.height ?? 1.7), W = o.wide ?? 1;
-    for (const f of ["calm", "shock", "grin", "angry", "chew", "smug"] as Face[]) {
+    for (const f of ["calm", "shock", "grin", "angry", "chew", "smug", "sick"] as Face[]) {
       const t = new THREE.CanvasTexture(drawHead(f, o)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
       this.faces[f] = t;
     }
