@@ -5,6 +5,8 @@ import { TasterShot } from "./TasterShot";
 import { Hook5 } from "./hook5/Hook5";
 import { CastSheet } from "./hook5/CastSheet";
 import { Part2 } from "./hook5/Part2";
+import { Part3 } from "./hook5/Part3";
+import { DURATION3 } from "./hook5/direction_p3";
 
 export const Root: React.FC = () => (
   <>
@@ -13,5 +15,6 @@ export const Root: React.FC = () => (
     <Composition id="Hook5" component={Hook5} durationInFrames={150} fps={30} width={1080} height={1920} />
     <Composition id="CastSheet" component={CastSheet} durationInFrames={1} fps={30} width={1920} height={1080} />
     <Composition id="Part2" component={Part2} durationInFrames={363} fps={30} width={1080} height={1920} />
+    <Composition id="Part3" component={Part3} durationInFrames={DURATION3} fps={30} width={1080} height={1920} />
   </>
 );

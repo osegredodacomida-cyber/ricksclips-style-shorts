@@ -8,7 +8,8 @@ import * as THREE from "three";
 import { makeCanvas } from "../anim";
 import type { Face, Pose } from "../puppet";
 
-export type Outfit = "taster" | "emperor" | "guard" | "doctor" | "senator";
+export type Outfit = "taster" | "emperor" | "guard" | "doctor" | "senator" | "empress";
+export type BFace = Face | "sly";
 export type BeanOpts = {
   outfit: Outfit; height?: number; wide?: number; seed?: number;
   tunic: string; accent: string; hair?: string; moustache?: boolean; stubble?: boolean;
@@ -42,7 +43,7 @@ function brush(g: CanvasRenderingContext2D, p: [number, number][], w: number, cl
   }
 }
 
-function drawHead(face: Face, o: BeanOpts): HTMLCanvasElement {
+function drawHead(face: BFace, o: BeanOpts): HTMLCanvasElement {
   const [c, g] = canvas(512, 512);
   const cx = 250, cy = 300, rx = 150, ry = 156;
   const P = headPts(cx, cy, rx, ry);
@@ -50,6 +51,12 @@ function drawHead(face: Face, o: BeanOpts): HTMLCanvasElement {
   if (o.outfit === "guard") { // red horsehair crest on a bronze ridge, front-on
     g.fillStyle = "#c8262a"; g.beginPath(); g.ellipse(cx, cy - ry - 20, 46, 92, 0, 0, 7); g.fill(); brush(g, headPts(cx, cy - ry - 20, 46, 92, 40), 5, true);
     g.strokeStyle = "rgba(255,255,255,0.35)"; g.lineWidth = 6; for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(cx + k * 14, cy - ry - 100); g.lineTo(cx + k * 16, cy - ry + 30); g.stroke(); }
+  }
+  if (o.outfit === "empress") { // high bun and hanging curls behind the head
+    g.fillStyle = o.hair ?? "#5a2a1c";
+    g.beginPath(); g.ellipse(cx, cy - ry - 28, 78, 62, 0, 0, 7); g.fill(); brush(g, headPts(cx, cy - ry - 28, 78, 62, 40), 5, true);
+    for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(cx + sx * (rx + 4), cy + 20, 34, 88, 0, 0, 7); g.fill(); brush(g, headPts(cx + sx * (rx + 4), cy + 20, 34, 88, 30), 4, true); }
+    g.fillStyle = "#e9c24a"; g.beginPath(); g.ellipse(cx, cy - ry - 28, 80, 12, 0, 0, 7); g.fill(); g.strokeStyle = INK; g.lineWidth = 4; g.stroke(); // gold band round the bun
   }
   // ---- head fill: warm radial + one soft shade crescent
   const gr = g.createRadialGradient(cx - 45, cy - 55, 10, cx - 45, cy - 55, 230);
@@ -64,6 +71,11 @@ function drawHead(face: Face, o: BeanOpts): HTMLCanvasElement {
     g.fillStyle = o.hair ?? "#3a2a22"; g.beginPath(); g.ellipse(cx, cy - ry + 40, rx * 1.05, 100, 0, Math.PI, 0); g.fill();
     g.beginPath(); for (let k = 0; k < 6; k++) { const x = cx - 135 + k * 54; g.moveTo(x - 32, cy - ry + 40); g.quadraticCurveTo(x - 4, cy - ry + 112, x + 26, cy - ry + 40); } g.fill();
     for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(cx + sx * (rx - 14), cy - 50, 24, 60, 0, 0, 7); g.fill(); }
+  }
+  if (o.outfit === "empress") { // hair parted in the middle, waves down to the ears
+    g.fillStyle = o.hair ?? "#5a2a1c";
+    for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(cx, cy - ry - 6); g.quadraticCurveTo(cx + sx * 150, cy - ry + 10, cx + sx * (rx + 6), cy + 10); g.lineTo(cx + sx * (rx - 40), cy - 20); g.quadraticCurveTo(cx + sx * 70, cy - ry + 70, cx + sx * 6, cy - ry + 52); g.closePath(); g.fill(); }
+    g.strokeStyle = "rgba(255,255,255,0.25)"; g.lineWidth = 5; for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(cx + sx * 30, cy - ry + 20); g.quadraticCurveTo(cx + sx * 100, cy - ry + 30, cx + sx * 128, cy - 40); g.stroke(); }
   }
   if (o.outfit === "emperor" || o.outfit === "doctor" || o.outfit === "senator") { // grey/white curls at the sides, bald top
     g.fillStyle = o.hair ?? "#9a929e";
@@ -87,13 +99,19 @@ function drawHead(face: Face, o: BeanOpts): HTMLCanvasElement {
     for (const sx of [-1, 1]) { g.fillStyle = "#c9a04a"; g.beginPath(); g.moveTo(cx + sx * rx * 0.98, cy - 50); g.lineTo(cx + sx * rx * 0.72, cy + 40); g.lineTo(cx + sx * rx * 0.98, cy + 60); g.closePath(); g.fill(); g.stroke(); }
     g.fillStyle = "rgba(255,255,255,0.55)"; g.beginPath(); g.ellipse(cx - 60, cy - 130, 40, 12, -0.3, 0, 7); g.fill();
   }
+  if (o.outfit === "empress") { // gold diadem with a red stone, gold drop earrings
+    g.fillStyle = "#f0c84a"; g.beginPath(); g.moveTo(cx - 92, cy - ry + 38); g.quadraticCurveTo(cx, cy - ry - 6, cx + 92, cy - ry + 38); g.lineTo(cx + 80, cy - ry + 52); g.quadraticCurveTo(cx, cy - ry + 20, cx - 80, cy - ry + 52); g.closePath(); g.fill(); g.strokeStyle = INK; g.lineWidth = 4.5; g.stroke();
+    g.beginPath(); g.moveTo(cx - 22, cy - ry + 22); g.lineTo(cx, cy - ry - 18); g.lineTo(cx + 22, cy - ry + 22); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = "#c8203a"; g.beginPath(); g.arc(cx, cy - ry + 10, 10, 0, 7); g.fill(); g.stroke();
+    for (const sx of [-1, 1]) { const x = cx + sx * (rx - 2), y = cy + 56; g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y - 18); g.lineTo(x, y); g.stroke(); g.fillStyle = "#f0c84a"; g.beginPath(); g.arc(x, y + 12, 13, 0, 7); g.fill(); g.lineWidth = 4; g.stroke(); }
+  }
   if (o.outfit === "doctor") { // white linen headband
     g.fillStyle = "#f4f1ea"; g.fillRect(cx - rx * 0.98, cy - 112, rx * 1.96, 26); g.strokeStyle = INK; g.lineWidth = 5; g.strokeRect(cx - rx * 0.98, cy - 112, rx * 1.96, 26);
   }
 
   // ---- face. eyes: black half-oval under a slanted lid; ew = wide-round, eo = openness, arc = happy squeeze
   type E = { eo: number; ew: number; arc?: number; look?: number; brow: number; lift: number; x?: boolean };
-  const EX: Record<Face, E> = {
+  const EX: Record<BFace, E> = {
     calm: { eo: 0.75, ew: 0.2, brow: 0, lift: 0 },
     smug: { eo: 0.5, ew: 0, look: 0.6, brow: -0.25, lift: 0.1 },
     smirk: { eo: 0.45, ew: 0, look: 0.0, brow: -0.3, lift: 0.25 },
@@ -103,6 +121,7 @@ function drawHead(face: Face, o: BeanOpts): HTMLCanvasElement {
     chew: { eo: 0.4, ew: 0, look: 0.2, brow: 0.1, lift: 0.1 },
     angry: { eo: 0.6, ew: 0.2, brow: -0.6, lift: -0.2 },
     sick: { eo: 0, ew: 0, brow: 0.2, lift: 0.2, x: true },
+    sly: { eo: 0.38, ew: 0, look: 1, brow: -0.4, lift: 0.1 },
   };
   const e = EX[face];
   const eyeY = cy - 10;
@@ -117,13 +136,14 @@ function drawHead(face: Face, o: BeanOpts): HTMLCanvasElement {
       g.fillStyle = INK; g.beginPath(); g.ellipse(ex + (e.look ?? 0) * 7, eyeY - 6, 20, h, 0, 0, Math.PI); g.fill();
       brush(g, [[ex - 30, eyeY - 6 - slant], [ex + 30, eyeY - 6 + slant]], 6);
     }
+    if (o.outfit === "empress" && !e.x) { const ly = eyeY - 6 - (e.arc ? 14 : 0); for (let k = 0; k < 3; k++) brush(g, [[ex + sx * (14 + k * 9), ly - 2], [ex + sx * (22 + k * 12), ly - 18 - (k === 2 ? 4 : 0)]], 3.2); }
     // heavy wedge brow: thick inner end tapering outward
-    const by = eyeY - 58 - e.lift * 22 - (face === "smirk" && sx > 0 ? 16 : 0);
+    const by = eyeY - 58 - e.lift * 22 - ((face === "smirk" || face === "sly") && sx > 0 ? 16 : 0);
     const inner: [number, number] = [ex - sx * 26, by + e.brow * -20 * 1], outer: [number, number] = [ex + sx * 34, by - e.brow * -6];
     g.fillStyle = INK; g.beginPath(); g.moveTo(inner[0], inner[1] - 9); g.lineTo(outer[0], outer[1] - 2); g.lineTo(outer[0], outer[1] + 2); g.lineTo(inner[0], inner[1] + 9); g.closePath(); g.fill();
   }
   // cheeks flush when happy
-  if (face === "yum" || face === "grin" || face === "smirk") { g.fillStyle = "rgba(240,138,138,0.45)"; for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(cx + sx * 92, cy + 44, 26, 14, 0, 0, 7); g.fill(); } }
+  if (face === "yum" || face === "grin" || face === "smirk" || o.outfit === "empress") { g.fillStyle = "rgba(240,138,138,0.45)"; for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(cx + sx * 92, cy + 44, 26, 14, 0, 0, 7); g.fill(); } }
   // mouth: crescent with a row of tooth tiles along the top lip
   const my = cy + 70;
   const mouth = (w: number, open: number, smile: number, asym = 0, tongue = false) => {
@@ -134,11 +154,13 @@ function drawHead(face: Face, o: BeanOpts): HTMLCanvasElement {
     g.fillStyle = "#fbf8f0"; const n = 5; for (let k = 0; k < n; k++) { const x = cx - w * 0.75 + (k / n) * w * 1.5; g.fillRect(x + 2, my - 30, w * 1.5 / n - 5, 30 + 4); }
     if (tongue || open > 0.5) { g.fillStyle = "#d84a5c"; g.beginPath(); g.ellipse(cx + 6, my + 14 + open * 60, w * 0.45, 22, 0, 0, 7); g.fill(); }
     g.restore();
-    g.strokeStyle = INK; g.lineWidth = 6; g.beginPath(); g.moveTo(L[0], L[1]); g.quadraticCurveTo(cx, my - 8 + smile * 6, R[0], R[1]); g.quadraticCurveTo(cx, my + 14 + open * 70, L[0], L[1]); g.stroke();
+    g.strokeStyle = o.outfit === "empress" ? "#b01e3c" : INK; g.lineWidth = o.outfit === "empress" ? 8 : 6; g.beginPath(); g.moveTo(L[0], L[1]); g.quadraticCurveTo(cx, my - 8 + smile * 6, R[0], R[1]); g.quadraticCurveTo(cx, my + 14 + open * 70, L[0], L[1]); g.stroke();
   };
-  if (face === "calm") brush(g, [[cx - 34, my + 4], [cx, my + 12], [cx + 36, my + 2]], 6);
+  if (face === "calm" && o.outfit === "empress") mouth(36, 0.05, 0.5, 0);
+  else if (face === "calm") brush(g, [[cx - 34, my + 4], [cx, my + 12], [cx + 36, my + 2]], 6);
   else if (face === "smug") mouth(52, 0.15, 0.6, -0.5);
   else if (face === "smirk") mouth(58, 0.12, 0.5, -0.9);
+  else if (face === "sly") mouth(54, 0.08, 0.55, -1.0);
   else if (face === "grin" || face === "yum") mouth(76, 0.75, 0.9, 0, true);
   else if (face === "shock") { g.fillStyle = "#1f1a2c"; g.beginPath(); g.ellipse(cx, my + 16, 26, 36, 0, 0, 7); g.fill(); brush(g, headPts(cx, my + 16, 26, 36, 30), 4, true); }
   else if (face === "chew") { brush(g, [[cx - 30, my + 8], [cx - 10, my], [cx + 10, my + 10], [cx + 32, my + 2]], 6); g.fillStyle = "rgba(240,138,138,0.45)"; g.beginPath(); g.ellipse(cx + 96, my - 14, 30, 22, 0, 0, 7); g.fill(); brush(g, [[cx + 86, my - 40], [cx + 120, my - 20], [cx + 110, my + 10]], 4); }
@@ -199,6 +221,16 @@ function drawClothes(o: BeanOpts): HTMLCanvasElement {
     g.fillStyle = "#6b3f22"; g.beginPath(); g.moveTo(F - 220, 60); g.lineTo(F - 190, 60); g.lineTo(F + 240, 400); g.lineTo(F + 210, 420); g.closePath(); g.fill(); stroke(4);
     g.fillStyle = "#e0b04a"; g.beginPath(); g.arc(F, 150, 18, 0, 7); g.fill(); stroke(4);
   }
+  if (o.outfit === "empress") {
+    // long stola with a gold neckline and hem band, a palla (shawl) over the left shoulder, a jewelled necklace
+    g.fillStyle = "#f0c84a"; g.beginPath(); g.ellipse(F, 40, 170, 70, 0, 0, Math.PI); g.fill(); stroke(5);
+    g.fillStyle = o.tunic; g.beginPath(); g.ellipse(F, 30, 140, 50, 0, 0, Math.PI); g.fill();
+    g.fillStyle = "#e9c24a"; for (let k = -3; k <= 3; k++) { g.beginPath(); g.arc(F + k * 34, 92 - Math.abs(k) * 6, 10, 0, 7); g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke(); }
+    g.fillStyle = "#c8203a"; g.beginPath(); g.arc(F, 98, 13, 0, 7); g.fill(); stroke(3);
+    g.fillStyle = o.accent; g.beginPath(); g.moveTo(F - 280, 60); g.lineTo(F - 120, 50); g.quadraticCurveTo(F - 40, 260, F + 240, 512); g.lineTo(F - 60, 512); g.quadraticCurveTo(F - 220, 300, F - 280, 60); g.closePath(); g.fill(); stroke(5);
+    g.strokeStyle = "rgba(0,0,0,0.16)"; g.lineWidth = 9; for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(F - 230 + k * 30, 90); g.quadraticCurveTo(F - 120 + k * 40, 300, F + k * 50, 512); g.stroke(); }
+    g.fillStyle = "#f0c84a"; g.fillRect(0, 462, 1024, 30); g.fillStyle = INK; g.fillRect(0, 460, 1024, 4); g.fillRect(0, 490, 1024, 4);
+  }
   // shine stripe on the cloth and ink rims
   g.fillStyle = "rgba(255,255,255,0.18)"; g.fillRect(F - 130, 30, 22, 200);
   return c;
@@ -211,14 +243,14 @@ export class Bean {
   private body: THREE.Mesh;
   private legs: THREE.Group[] = [];
   private arms: { pivot: THREE.Group; elbow: THREE.Group; hand: THREE.Mesh }[] = [];
-  private faces: Partial<Record<Face, THREE.Texture>> = {};
+  private faces: Partial<Record<BFace, THREE.Texture>> = {};
   readonly H: number;
   readonly shoulderY = 0.66;    // shoulder height (fraction of H), used by the acting code
   hand: THREE.Group[] = [];
 
   constructor(public o: BeanOpts) {
     const H = (this.H = o.height ?? 1.6), Wd = o.wide ?? 1;
-    const faceList: Face[] = ["calm", "shock", "grin", "angry", "chew", "smug", "sick", "yum", "smirk"];
+    const faceList: BFace[] = ["calm", "shock", "grin", "angry", "chew", "smug", "sick", "yum", "smirk", "sly"];
     for (const f of faceList) { const t = new THREE.CanvasTexture(drawHead(f, o)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; this.faces[f] = t; }
     // head card: canvas 512 = headS; head oval centre at canvas (250,300)
     const headS = H * 0.5;
@@ -235,6 +267,12 @@ export class Bean {
     this.body.scale.z = 0.62; this.body.position.y = H * (bodyTop + bodyBot) / 2; this.body.castShadow = true; this.body.receiveShadow = true;
     const ink = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide });
     const hullB = new THREE.Mesh(this.body.geometry, ink); hullB.scale.set(1.07, 1.035, 1.07); hullB.position.set(r * 0.05, -r * 0.03, 0); this.body.add(hullB);
+    if (o.outfit === "empress") { // the stola flares down to the ankles
+      const sk = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.95, r * 1.32, H * 0.3, 40, 1, true), new THREE.MeshLambertMaterial({ map: tex, emissiveMap: tex, emissive: new THREE.Color("#ffffff"), emissiveIntensity: 0.18, side: THREE.DoubleSide }));
+      sk.scale.z = 0.66; sk.position.y = H * 0.24; sk.castShadow = true;
+      const skH = new THREE.Mesh(sk.geometry, ink); skH.scale.set(1.06, 1.0, 1.06); sk.add(skH);
+      this.card.add(sk);
+    }
     // long thin ink legs with small pointed feet
     const legM = new THREE.MeshLambertMaterial({ color: INK });
     const legR = H * 0.0095, hipY = H * 0.42;
@@ -267,7 +305,7 @@ export class Bean {
   get handMeshes() { return this.arms.map((a) => a.hand); }
   get halfWidth() { return this.H * 0.088 * (this.o.wide ?? 1); }
 
-  setFace(f: Face) {
+  setFace(f: BFace) {
     const m = this.head.material as THREE.MeshLambertMaterial, t = this.faces[f]!;
     if (m.map !== t) { m.map = t; m.emissiveMap = t; (this.head.customDepthMaterial as THREE.MeshDepthMaterial).map = t; }
   }
