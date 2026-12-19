@@ -12,6 +12,8 @@ import { DURATION4 } from "./hook5/direction_p4";
 import { Part5 } from "./hook5/Part5";
 import { DURATION5 } from "./hook5/direction_p5";
 import { Part6 } from "./hook5/Part6";
+import { Part7 } from "./hook5/Part7";
+import { DURATION7 } from "./hook5/direction_p7";
 import { DURATION6 } from "./hook5/direction_p6";
 
 export const Root: React.FC = () => (
@@ -25,5 +27,6 @@ export const Root: React.FC = () => (
     <Composition id="Part4" component={Part4} durationInFrames={DURATION4} fps={30} width={1080} height={1920} />
     <Composition id="Part5" component={Part5} durationInFrames={DURATION5} fps={30} width={1080} height={1920} />
     <Composition id="Part6" component={Part6} durationInFrames={DURATION6} fps={30} width={1080} height={1920} />
+    <Composition id="Part7" component={Part7} durationInFrames={DURATION7} fps={30} width={1080} height={1920} />
   </>
 );
