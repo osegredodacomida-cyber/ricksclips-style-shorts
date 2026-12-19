@@ -9,7 +9,7 @@ import { applyFramed } from "./framing";
 import { Bean, type BFace } from "./bean";
 import { clamp, hit, idle, lerp, minJerk } from "../anim";
 import { reach, rel, mix2 } from "./direction5";
-import { cameraAt4, makeWorld4, DURATION4 } from "./direction_p4";
+import { cameraAt4, makeWorld4, DURATION4, rawCam4 } from "./direction_p4";
 import WORDS from "./p5_words.json";
 
 export const DURATION5 = Math.ceil(WORDS.dur * 30) + 1;
@@ -53,12 +53,7 @@ const at = (k: Key): Cam => ({ p: V(k.p), l: V(k.l), fov: k.fov });
 const mixCam = (a: Cam, b: Cam, t: number): Cam => ({ p: a.p.clone().lerp(b.p, t), l: a.l.clone().lerp(b.l, t), fov: lerp(a.fov, b.fov, t) });
 const creep = (c: Cam, frames: number, rate = 0.0045): Cam => { c.p.add(c.l.clone().sub(c.p).normalize().multiplyScalar(rate * frames)); return c; };
 const easeOutPunch = (t: number) => 1 - Math.pow(1 - clamp(t), 3.2);
-const START: Cam = (() => {
-  const c = new THREE.PerspectiveCamera(40, 9 / 16, 0.05, 100);
-  cameraAt4(DURATION4, c);
-  const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(c.quaternion);
-  return { p: c.position.clone(), l: c.position.clone().add(dir.multiplyScalar(3.2)), fov: c.fov };
-})();
+const START: Cam = rawCam4(DURATION4);
 const K: Record<string, Key> = {
   grab: { p: [0.3, 1.94, -3.3], l: [0.14, 1.64, -4.7], fov: 40 },      // his hand pulls the big one out of the heap
   juicy: { p: [0.2, 1.92, -3.8], l: [0.16, 1.8, -4.85], fov: 40 },  // the prize held up by his face
@@ -92,7 +87,10 @@ export function cameraAt5(f: number, cam: THREE.PerspectiveCamera) {
   }
   return apply(cam, c);
 }
-function apply(cam: THREE.PerspectiveCamera, c: Cam) { applyFramed(cam, c.p, c.l, c.fov); }
+let RAW: Cam | null = null;
+/** the camera before the framing rule: the next part starts from exactly this, so the seam has no jump */
+export function rawCam5(f: number) { cameraAt5(f, new THREE.PerspectiveCamera(40, 9 / 16, 0.05, 100)); const r = RAW!; return { p: r.p.clone(), l: r.l.clone(), fov: r.fov }; }
+function apply(cam: THREE.PerspectiveCamera, c: Cam) { RAW = c; applyFramed(cam, c.p, c.l, c.fov); }
 
 // ------------------------------------------------------------------ ACTING
 const FREEZE = W5.court;                                 // from here the court holds still (the emperor keeps choking)

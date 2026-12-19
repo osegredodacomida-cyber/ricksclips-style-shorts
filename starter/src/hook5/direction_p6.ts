@@ -9,7 +9,7 @@ import { applyFramed } from "./framing";
 import { Bean, type BFace } from "./bean";
 import { clamp, hit, idle, lerp, minJerk } from "../anim";
 import { reach, rel, mix2 } from "./direction5";
-import { cameraAt5, direct5, makeWorld5, DURATION5 } from "./direction_p5";
+import { cameraAt5, direct5, makeWorld5, DURATION5, rawCam5 } from "./direction_p5";
 import { makeCanvas } from "../anim";
 import WORDS from "./p6_words.json";
 
@@ -68,12 +68,7 @@ const at = (k: Key): Cam => ({ p: V(k.p), l: V(k.l), fov: k.fov });
 const mixCam = (a: Cam, b: Cam, t: number): Cam => ({ p: a.p.clone().lerp(b.p, t), l: a.l.clone().lerp(b.l, t), fov: lerp(a.fov, b.fov, t) });
 const creep = (c: Cam, frames: number, rate = 0.0045): Cam => { c.p.add(c.l.clone().sub(c.p).normalize().multiplyScalar(rate * frames)); return c; };
 const easeOutPunch = (t: number) => 1 - Math.pow(1 - clamp(t), 3.2);
-const START: Cam = (() => {
-  const c = new THREE.PerspectiveCamera(40, 9 / 16, 0.05, 100);
-  cameraAt5(DURATION5, c);
-  const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(c.quaternion);
-  return { p: c.position.clone(), l: c.position.clone().add(dir.multiplyScalar(3.2)), fov: c.fov };
-})();
+const START: Cam = rawCam5(DURATION5);
 const K: Record<string, Key> = {
   run: { p: [0.05, 2.35, -0.9], l: [-0.05, 1.25, -4.3], fov: 48 },      // he runs up the hall and leaps the table
   two: { p: [-0.28, 1.98, -3.1], l: [-0.24, 1.76, -4.95], fov: 40 },    // the doctor and the emperor
@@ -103,7 +98,10 @@ export function cameraAt6(f: number, cam: THREE.PerspectiveCamera) {
   }
   return apply(cam, c);
 }
-function apply(cam: THREE.PerspectiveCamera, c: Cam) { applyFramed(cam, c.p, c.l, c.fov); }
+let RAW: Cam | null = null;
+/** the camera before the framing rule: the next part starts from exactly this, so the seam has no jump */
+export function rawCam6(f: number) { cameraAt6(f, new THREE.PerspectiveCamera(40, 9 / 16, 0.05, 100)); const r = RAW!; return { p: r.p.clone(), l: r.l.clone(), fov: r.fov }; }
+function apply(cam: THREE.PerspectiveCamera, c: Cam) { RAW = c; applyFramed(cam, c.p, c.l, c.fov); }
 
 // ------------------------------------------------------------------ ACTING
 // the doctor's path: runs up the green runner, leaps over the banquet table, lands at the emperor's side

@@ -109,7 +109,10 @@ export function cameraAt4(f: number, cam: THREE.PerspectiveCamera) {
   }
   return apply(cam, c);
 }
-function apply(cam: THREE.PerspectiveCamera, c: Cam) { applyFramed(cam, c.p, c.l, c.fov); }
+let RAW: Cam | null = null;
+/** the camera before the framing rule: the next part starts from exactly this, so the seam has no jump */
+export function rawCam4(f: number) { cameraAt4(f, new THREE.PerspectiveCamera(40, 9 / 16, 0.05, 100)); const r = RAW!; return { p: r.p.clone(), l: r.l.clone(), fov: r.fov }; }
+function apply(cam: THREE.PerspectiveCamera, c: Cam) { RAW = c; applyFramed(cam, c.p, c.l, c.fov); }
 
 // ------------------------------------------------------------------ ACTING
 // the three tastings: [start of the taste, swallow, "Fine."]

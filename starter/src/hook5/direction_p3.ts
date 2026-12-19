@@ -9,7 +9,7 @@ import { applyFramed } from "./framing";
 import { Bean, type BFace } from "./bean";
 import { clamp, hit, idle, lerp, minJerk } from "../anim";
 import { reach, rel, mix2, spear } from "./direction5";
-import { cameraAt2, makeWorld2, DURATION2 } from "./direction_p2";
+import { cameraAt2, makeWorld2, DURATION2, rawCam2 } from "./direction_p2";
 import WORDS from "./p3_words.json";
 
 export const DURATION3 = Math.ceil(WORDS.dur * 30) + 2;
@@ -54,12 +54,7 @@ const mixCam = (a: Cam, b: Cam, t: number): Cam => ({ p: a.p.clone().lerp(b.p, t
 const creep = (c: Cam, frames: number, rate = 0.0045): Cam => { c.p.add(c.l.clone().sub(c.p).normalize().multiplyScalar(rate * frames)); return c; };
 const easeOutPunch = (t: number) => 1 - Math.pow(1 - clamp(t), 3.2);
 // where part 2's camera ended (so the two parts join without a cut)
-const START: Cam = (() => {
-  const c = new THREE.PerspectiveCamera(40, 9 / 16, 0.05, 100);
-  cameraAt2(DURATION2, c);
-  const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(c.quaternion);
-  return { p: c.position.clone(), l: c.position.clone().add(dir.multiplyScalar(3.2)), fov: c.fov };
-})();
+const START: Cam = rawCam2(DURATION2);
 const K: Record<string, Key> = {
   tasterC: { p: [0.56, 2.0, -3.15], l: [0.5, 1.76, -4.65], fov: 40 },  // "drop dead": the taster, close
   pass: { p: [0.34, 2.0, -2.85], l: [0.3, 1.72, -4.85], fov: 40 },      // the plate goes from the taster to the emperor

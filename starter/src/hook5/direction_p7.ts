@@ -14,7 +14,7 @@ import { clamp, idle, lerp, minJerk, makeCanvas } from "../anim";
 import { reach, rel, mix2, goldCup } from "./direction5";
 import { makeWorld4 } from "./direction_p4";
 import { mushroom } from "./feast";
-import { cameraAt6, direct6, makeWorld6, DURATION6 } from "./direction_p6";
+import { cameraAt6, direct6, makeWorld6, DURATION6, rawCam6 } from "./direction_p6";
 import WORDS from "./p7_words.json";
 
 export const DURATION7 = Math.ceil(WORDS.dur * 30) + 1;
@@ -144,12 +144,7 @@ function run(f: number, start: Cam, K: Record<string, Key>, MOVES: Move[], cam: 
 }
 function apply(cam: THREE.PerspectiveCamera, c: Cam) { applyFramed(cam, c.p, c.l, c.fov); }
 
-const START: Cam = (() => {
-  const c = new THREE.PerspectiveCamera(40, 9 / 16, 0.05, 100);
-  cameraAt6(DURATION6, c);
-  const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(c.quaternion);
-  return { p: c.position.clone(), l: c.position.clone().add(dir.multiplyScalar(3.2)), fov: c.fov };
-})();
+const START: Cam = rawCam6(DURATION6);
 const K: Record<string, Key> = {
   trick: { p: [0.86, 1.98, -3.35], l: [0.8, 1.8, -4.95], fov: 40 },      // "Here's the trick": the taster, finger up
   feather: { p: [-0.42, 1.98, -3.3], l: [-0.46, 1.8, -4.85], fov: 40 },  // the doctor shows the feather
