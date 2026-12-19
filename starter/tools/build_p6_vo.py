@@ -10,7 +10,8 @@ QM=float(os.environ.get('QM',1.35))   # end of "Don't worry, Your Majesty!" insi
 QM2=float(os.environ.get('QM2',1.55)) # start of "I'll make you..."
 segs=[
  (0.05, A,0.16,1.46, [(0.16,1.46,"Then the doctor rushed in:")], 'n'),
- (0.30, Q,QS,QE, [(QS,QM,"\"Don't worry, Your Majesty!"),(QM2,QE,"I'll make you throw it all up!\"")], 'q'),
+ (0.30, Q,0.15,1.44, [(0.15,0.63,"\"Don't worry,"),(0.79,1.44,"Your Majesty!")], 'q'),
+ (0.32, Q,2.38,3.47, [(2.38,3.47,"I'll make you throw it all up!\"")], 'q'),
  (0.40, A,2.41,4.58, [(2.41,4.58,"And he pushed a feather down the emperor's throat.")], 'n'),
 ]
 TAIL=0.6

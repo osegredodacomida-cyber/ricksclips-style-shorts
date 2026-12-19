@@ -5,7 +5,7 @@ pinned to a frame of src/hook5/direction5.ts, ~3 per second, plus a quiet plucke
 import os, wave
 import numpy as np
 
-SR, FPS, DUR = 44100, 30, 7.5
+SR, FPS, DUR = 44100, 30, 7.6
 N = int(SR * DUR)
 rng = np.random.default_rng(7)
 mix = np.zeros(N)
