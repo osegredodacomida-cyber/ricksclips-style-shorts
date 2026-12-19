@@ -5,6 +5,7 @@
 // breath -> "Fine." with the same punch-in and the same thumbs-up each time. The mushroom insert shows the ONE big
 // mushroom on top, and the taster takes a small one from the side (sets up part 5).
 import * as THREE from "three";
+import { applyFramed } from "./framing";
 import { Bean, type BFace } from "./bean";
 import { clamp, hit, idle, lerp, minJerk } from "../anim";
 import { goldCup, reach, rel, mix2, spear } from "./direction5";
@@ -108,7 +109,7 @@ export function cameraAt4(f: number, cam: THREE.PerspectiveCamera) {
   }
   return apply(cam, c);
 }
-function apply(cam: THREE.PerspectiveCamera, c: Cam) { cam.position.copy(c.p); cam.lookAt(c.l); cam.fov = c.fov; cam.updateProjectionMatrix(); }
+function apply(cam: THREE.PerspectiveCamera, c: Cam) { applyFramed(cam, c.p, c.l, c.fov); }
 
 // ------------------------------------------------------------------ ACTING
 // the three tastings: [start of the taste, swallow, "Fine."]

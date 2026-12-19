@@ -5,6 +5,7 @@
 // a two-shot, then the act in a close-up, and the last beat gives the doctor a sly look (he is in on it — the
 // reveal in part 7 pays it off).
 import * as THREE from "three";
+import { applyFramed } from "./framing";
 import { Bean, type BFace } from "./bean";
 import { clamp, hit, idle, lerp, minJerk } from "../anim";
 import { reach, rel, mix2 } from "./direction5";
@@ -71,7 +72,7 @@ const START: Cam = (() => {
   const c = new THREE.PerspectiveCamera(40, 9 / 16, 0.05, 100);
   cameraAt5(DURATION5, c);
   const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(c.quaternion);
-  return { p: c.position.clone(), l: c.position.clone().add(dir.multiplyScalar(3.9)), fov: c.fov };
+  return { p: c.position.clone(), l: c.position.clone().add(dir.multiplyScalar(3.2)), fov: c.fov };
 })();
 const K: Record<string, Key> = {
   run: { p: [0.05, 2.35, -0.9], l: [-0.05, 1.25, -4.3], fov: 48 },      // he runs up the hall and leaps the table
@@ -102,7 +103,7 @@ export function cameraAt6(f: number, cam: THREE.PerspectiveCamera) {
   }
   return apply(cam, c);
 }
-function apply(cam: THREE.PerspectiveCamera, c: Cam) { cam.position.copy(c.p); cam.lookAt(c.l); cam.fov = c.fov; cam.updateProjectionMatrix(); }
+function apply(cam: THREE.PerspectiveCamera, c: Cam) { applyFramed(cam, c.p, c.l, c.fov); }
 
 // ------------------------------------------------------------------ ACTING
 // the doctor's path: runs up the green runner, leaps over the banquet table, lands at the emperor's side

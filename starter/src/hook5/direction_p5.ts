@@ -5,6 +5,7 @@
 // a beat of calm ("minutes later": belly pat, and the taster and the wife trade a sly look), then the turn (green,
 // hands at the throat, the cup drops) and a held wide where the whole court freezes while the camera keeps moving.
 import * as THREE from "three";
+import { applyFramed } from "./framing";
 import { Bean, type BFace } from "./bean";
 import { clamp, hit, idle, lerp, minJerk } from "../anim";
 import { reach, rel, mix2 } from "./direction5";
@@ -56,7 +57,7 @@ const START: Cam = (() => {
   const c = new THREE.PerspectiveCamera(40, 9 / 16, 0.05, 100);
   cameraAt4(DURATION4, c);
   const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(c.quaternion);
-  return { p: c.position.clone(), l: c.position.clone().add(dir.multiplyScalar(1.5)), fov: c.fov };
+  return { p: c.position.clone(), l: c.position.clone().add(dir.multiplyScalar(3.2)), fov: c.fov };
 })();
 const K: Record<string, Key> = {
   grab: { p: [0.3, 1.94, -3.3], l: [0.14, 1.64, -4.7], fov: 40 },      // his hand pulls the big one out of the heap
@@ -91,7 +92,7 @@ export function cameraAt5(f: number, cam: THREE.PerspectiveCamera) {
   }
   return apply(cam, c);
 }
-function apply(cam: THREE.PerspectiveCamera, c: Cam) { cam.position.copy(c.p); cam.lookAt(c.l); cam.fov = c.fov; cam.updateProjectionMatrix(); }
+function apply(cam: THREE.PerspectiveCamera, c: Cam) { applyFramed(cam, c.p, c.l, c.fov); }
 
 // ------------------------------------------------------------------ ACTING
 const FREEZE = W5.court;                                 // from here the court holds still (the emperor keeps choking)

@@ -5,6 +5,7 @@
 // (the emperor snatches the plate and gobbles) -> a big crane-back over the whole hall while everyone turns shifty
 // eyes on him -> push in to his wife, sweet smile, then a sly side-eye on "family".
 import * as THREE from "three";
+import { applyFramed } from "./framing";
 import { Bean, type BFace } from "./bean";
 import { clamp, hit, idle, lerp, minJerk } from "../anim";
 import { reach, rel, mix2, spear } from "./direction5";
@@ -57,7 +58,7 @@ const START: Cam = (() => {
   const c = new THREE.PerspectiveCamera(40, 9 / 16, 0.05, 100);
   cameraAt2(DURATION2, c);
   const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(c.quaternion);
-  return { p: c.position.clone(), l: c.position.clone().add(dir.multiplyScalar(1.9)), fov: c.fov };
+  return { p: c.position.clone(), l: c.position.clone().add(dir.multiplyScalar(3.2)), fov: c.fov };
 })();
 const K: Record<string, Key> = {
   tasterC: { p: [0.56, 2.0, -3.15], l: [0.5, 1.76, -4.65], fov: 40 },  // "drop dead": the taster, close
@@ -90,7 +91,7 @@ export function cameraAt3(f: number, cam: THREE.PerspectiveCamera) {
   }
   return apply(cam, c);
 }
-function apply(cam: THREE.PerspectiveCamera, c: Cam) { cam.position.copy(c.p); cam.lookAt(c.l); cam.fov = c.fov; cam.updateProjectionMatrix(); }
+function apply(cam: THREE.PerspectiveCamera, c: Cam) { applyFramed(cam, c.p, c.l, c.fov); }
 
 // ------------------------------------------------------------------ ACTING
 const shifty = (f: number, d: number) => f >= W3.enemies - 4 + d;   // everyone turns sly eyes on him, in a chain

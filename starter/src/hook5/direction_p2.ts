@@ -5,6 +5,7 @@
 // sentence. Camera: one continuous take inside the hall, ~2 s per framing with gentle glides, punch-ins on
 // "Poison?" and "food taster", everything named is on screen when it is said.
 import * as THREE from "three";
+import { applyFramed } from "./framing";
 import { buildRomanHall } from "./world6";
 import type { Face } from "../puppet";
 import { Bean } from "./bean";
@@ -119,7 +120,7 @@ export function cameraAt2(f: number, cam: THREE.PerspectiveCamera) {
   }
   return apply(cam, c);
 }
-function apply(cam: THREE.PerspectiveCamera, c: Cam) { cam.position.copy(c.p); cam.lookAt(c.l); cam.fov = c.fov; cam.updateProjectionMatrix(); }
+function apply(cam: THREE.PerspectiveCamera, c: Cam) { applyFramed(cam, c.p, c.l, c.fov); }
 
 // ------------------------------------------------------------------ ACTING
 /** talking mouth: open on stressed syllables, closed between (frames of each syllable onset) */
