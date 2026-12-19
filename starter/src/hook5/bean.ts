@@ -9,7 +9,7 @@ import { makeCanvas } from "../anim";
 import type { Face, Pose } from "../puppet";
 
 export type Outfit = "taster" | "emperor" | "guard" | "doctor" | "senator" | "empress";
-export type BFace = Face | "sly";
+export type BFace = Face | "sly" | "queasy";
 export type BeanOpts = {
   outfit: Outfit; height?: number; wide?: number; seed?: number;
   tunic: string; accent: string; hair?: string; moustache?: boolean; stubble?: boolean;
@@ -64,7 +64,7 @@ function drawHead(face: BFace, o: BeanOpts): HTMLCanvasElement {
   g.fillStyle = gr; path(g, P); g.fill();
   g.save(); path(g, P); g.clip();
   g.fillStyle = "rgba(228,211,203,0.6)"; g.beginPath(); g.ellipse(cx + 70, cy + 40, 115, 150, 0, 0, 7); g.fill();
-  if (face === "sick") { g.fillStyle = "rgba(130,205,95,0.5)"; g.fillRect(0, 0, 512, 512); }
+  if (face === "sick" || face === "queasy") { g.fillStyle = face === "queasy" ? "rgba(120,200,80,0.62)" : "rgba(130,205,95,0.5)"; g.fillRect(0, 0, 512, 512); }
   if (o.stubble) { g.fillStyle = "#6a6070"; for (let i = 0; i < 80; i++) { const a = 0.35 + (i * 0.618 % 1) * 2.4, r = 0.62 + ((i * 0.37) % 0.33); g.beginPath(); g.arc(cx + Math.cos(a) * rx * r, cy + Math.sin(a) * ry * r, 3.2, 0, 7); g.fill(); } }
   // hair inside the head outline
   if (o.outfit === "taster") { // short dark mop with a cowlick
@@ -122,6 +122,7 @@ function drawHead(face: BFace, o: BeanOpts): HTMLCanvasElement {
     angry: { eo: 0.6, ew: 0.2, brow: -0.6, lift: -0.2 },
     sick: { eo: 0, ew: 0, brow: 0.2, lift: 0.2, x: true },
     sly: { eo: 0.38, ew: 0, look: 1, brow: -0.4, lift: 0.1 },
+    queasy: { eo: 1, ew: 1, look: 0, brow: 0.45, lift: 0.7 },
   };
   const e = EX[face];
   const eyeY = cy - 10;
@@ -161,6 +162,10 @@ function drawHead(face: BFace, o: BeanOpts): HTMLCanvasElement {
   else if (face === "smug") mouth(52, 0.15, 0.6, -0.5);
   else if (face === "smirk") mouth(58, 0.12, 0.5, -0.9);
   else if (face === "sly") mouth(54, 0.08, 0.55, -1.0);
+  else if (face === "queasy") { // wavy pressed lips, puffed cheeks, sweat
+    brush(g, [[cx - 46, my + 10], [cx - 26, my - 2], [cx - 8, my + 12], [cx + 10, my - 2], [cx + 28, my + 12], [cx + 46, my]], 6);
+    g.fillStyle = "rgba(90,160,60,0.5)"; for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(cx + sx * 92, cy + 50, 30, 22, 0, 0, 7); g.fill(); }
+  }
   else if (face === "grin" || face === "yum") mouth(76, 0.75, 0.9, 0, true);
   else if (face === "shock") { g.fillStyle = "#1f1a2c"; g.beginPath(); g.ellipse(cx, my + 16, 26, 36, 0, 0, 7); g.fill(); brush(g, headPts(cx, my + 16, 26, 36, 30), 4, true); }
   else if (face === "chew") { brush(g, [[cx - 30, my + 8], [cx - 10, my], [cx + 10, my + 10], [cx + 32, my + 2]], 6); g.fillStyle = "rgba(240,138,138,0.45)"; g.beginPath(); g.ellipse(cx + 96, my - 14, 30, 22, 0, 0, 7); g.fill(); brush(g, [[cx + 86, my - 40], [cx + 120, my - 20], [cx + 110, my + 10]], 4); }
@@ -171,7 +176,7 @@ function drawHead(face: BFace, o: BeanOpts): HTMLCanvasElement {
     g.bezierCurveTo(cx - 40, my - 44, cx - 70, my - 10, cx - 92, my - 30); g.bezierCurveTo(cx - 74, my - 4, cx - 34, my - 6, cx, my - 14);
     g.bezierCurveTo(cx + 34, my - 6, cx + 74, my - 4, cx + 92, my - 30); g.bezierCurveTo(cx + 70, my - 10, cx + 40, my - 44, cx, my - 26); g.fill();
   }
-  if (face === "shock") { g.fillStyle = "#a8dcf8"; g.beginPath(); g.moveTo(cx + 150, cy - 110); g.quadraticCurveTo(cx + 178, cy - 52, cx + 150, cy - 44); g.quadraticCurveTo(cx + 122, cy - 52, cx + 150, cy - 110); g.fill(); brush(g, [[cx + 150, cy - 110], [cx + 176, cy - 56], [cx + 150, cy - 44], [cx + 124, cy - 56], [cx + 150, cy - 110]], 3, true); }
+  if (face === "shock" || face === "queasy") { g.fillStyle = "#a8dcf8"; g.beginPath(); g.moveTo(cx + 150, cy - 110); g.quadraticCurveTo(cx + 178, cy - 52, cx + 150, cy - 44); g.quadraticCurveTo(cx + 122, cy - 52, cx + 150, cy - 110); g.fill(); brush(g, [[cx + 150, cy - 110], [cx + 176, cy - 56], [cx + 150, cy - 44], [cx + 124, cy - 56], [cx + 150, cy - 110]], 3, true); }
   // the fixed glossy shine (top-left)
   g.fillStyle = "rgba(255,255,255,0.8)"; g.beginPath(); g.ellipse(cx - 80, cy - 100, 30, 13, -0.6, 0, 7); g.fill();
   return c;
@@ -250,7 +255,7 @@ export class Bean {
 
   constructor(public o: BeanOpts) {
     const H = (this.H = o.height ?? 1.6), Wd = o.wide ?? 1;
-    const faceList: BFace[] = ["calm", "shock", "grin", "angry", "chew", "smug", "sick", "yum", "smirk", "sly"];
+    const faceList: BFace[] = ["calm", "shock", "grin", "angry", "chew", "smug", "sick", "yum", "smirk", "sly", "queasy"];
     for (const f of faceList) { const t = new THREE.CanvasTexture(drawHead(f, o)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; this.faces[f] = t; }
     // head card: canvas 512 = headS; head oval centre at canvas (250,300)
     const headS = H * 0.5;
