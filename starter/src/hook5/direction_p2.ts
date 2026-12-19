@@ -56,7 +56,7 @@ export function makeWorld2() {
   guardA.group.position.set(-1.2, D, -5.45);
   guardB.group.position.set(1.2, D, -5.45);
   senA.group.position.set(-1.1, D, -4.45);
-  senB.group.position.set(-0.75, 0, -3.55);
+  senB.group.position.set(-1.3, 0, -3.55);
   const actors = [taster, emperor, guardA, guardB, senA, senB];
   ["taster", "emperor", "guardA", "guardB", "senA", "senB"].forEach((n, i) => { actors[i].group.userData.actor = n; room.scene.add(actors[i].group); });
   // the serving table now stands on the dais at the taster's right (smaller), with a plate he tastes from

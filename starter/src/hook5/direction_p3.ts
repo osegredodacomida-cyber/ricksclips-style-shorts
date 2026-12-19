@@ -35,9 +35,9 @@ export function makeWorld3() {
   const senD = new Bean({ outfit: "senator", tunic: "#f3ece0", accent: "#8a4a1a", height: 1.56, wide: 1.3, seed: 47, moustache: true });
   empress.group.position.set(-0.98, D, -4.95);
   W.senA.group.position.set(-1.55, D, -4.3);   // makes room for the wife (not in the shot where part 2 ends)
-  W.senB.group.position.set(-1.35, 0, -3.25);
-  senC.group.position.set(1.15, 0, -2.75);
-  senD.group.position.set(1.62, 0, -2.95);
+  W.senB.group.position.set(-1.85, 0, -3.15);
+  senC.group.position.set(1.6, 0, -2.6);
+  senD.group.position.set(2.07, 0, -2.8);
   const extra = { empress, senC, senD };
   for (const [n, a] of Object.entries(extra)) { a.group.userData.actor = n; W.room.scene.add(a.group); }
   return { ...W, empress, senC, senD, actors: [...W.actors, empress, senC, senD], dishHome: W.dish.position.clone() };

@@ -10,7 +10,7 @@
 //   ref 5.13 first reward (the court laughs)       -> f126 the taster's sly smile at the lens (he did it)
 // Word clock (frames) from the voice track public/hook5_vo.wav.
 import * as THREE from "three";
-import { applyFramed } from "./framing";
+import { applyFramed, FLOOR } from "./framing";
 import { buildRomanHall } from "./world6";
 import type { Face } from "../puppet";
 import { Bean } from "./bean";
@@ -134,7 +134,7 @@ export function cameraAt(f: number, cam: THREE.PerspectiveCamera) {
     c.l = V(K.died.l).lerp(V(K.homeEnd.l), lt);
   }
   else c = creep(seg(f, B.HOME, B.HOME + 1, K.homeEnd, K.homeEnd, minJerk), f - B.HOME, 0.005);
-  applyFramed(cam, c.p, c.l, c.fov);
+  applyFramed(cam, c.p, c.l, c.fov, FLOOR);
 }
 
 // ------------------------------------------------------------------ ACTING
