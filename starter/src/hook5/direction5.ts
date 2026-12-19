@@ -25,7 +25,7 @@ const goldM = () => new THREE.MeshStandardMaterial({ color: "#f0b52c", metalness
 const INKB = new THREE.MeshBasicMaterial({ color: "#1b1622", side: THREE.BackSide });
 const ink = (m: THREE.Mesh, k = 1.06) => { const o = new THREE.Mesh(m.geometry, INKB); o.scale.setScalar(k); m.add(o); return m; };
 
-function goldBowl() {
+export function goldBowl() {
   const g = new THREE.Group();
   const prof = [[0, 0], [0.06, 0], [0.07, 0.02], [0.15, 0.06], [0.19, 0.13], [0.185, 0.135]].map(([r, y]) => new THREE.Vector2(r, y));
   const bowl = ink(new THREE.Mesh(new THREE.LatheGeometry(prof, 32), goldM()), 1.05);
@@ -38,7 +38,7 @@ function goldBowl() {
   g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.castShadow = true; });
   return { g, steam };
 }
-function goldSpoon() {
+export function goldSpoon() {
   const g = new THREE.Group(); const m = goldM();
   const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.26, 8), m); handle.position.y = 0.12;
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 8), m); head.scale.set(1, 0.4, 1.3); head.position.y = 0.26;
@@ -46,7 +46,7 @@ function goldSpoon() {
   head.userData.moving = "spoon";
   return g;
 }
-function goldCup() {
+export function goldCup() {
   const g = new THREE.Group(); const m = goldM();
   const prof = [[0, 0], [0.07, 0], [0.07, 0.015], [0.02, 0.03], [0.02, 0.1], [0.09, 0.14], [0.1, 0.24], [0.095, 0.245]].map(([r, y]) => new THREE.Vector2(r, y));
   const cup = ink(new THREE.Mesh(new THREE.LatheGeometry(prof, 28), m), 1.06);
@@ -56,7 +56,7 @@ function goldCup() {
   g.add(cup, wine); g.traverse((o) => { const x = o as THREE.Mesh; if (x.isMesh) x.castShadow = true; });
   return g;
 }
-function spear() {
+export function spear() {
   const g = new THREE.Group();
   const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2.3, 8), new THREE.MeshStandardMaterial({ color: "#6a3a1e" })); shaft.position.y = 0.55;
   const tip = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.26, 4), new THREE.MeshStandardMaterial({ color: "#e4ecf4", metalness: 0.8, roughness: 0.25 })); tip.position.y = 1.83;
@@ -137,18 +137,18 @@ export function cameraAt(f: number, cam: THREE.PerspectiveCamera) {
 }
 
 // ------------------------------------------------------------------ ACTING
-const SH = (p: Puppet, side: 0 | 1) => ({ x: (side ? 1 : -1) * p.halfWidth * 0.92 / p.H, y: p.shoulderY });
+export const SH = (p: Puppet, side: 0 | 1) => ({ x: (side ? 1 : -1) * p.halfWidth * 0.92 / p.H, y: p.shoulderY });
 // acting targets were written for the old card body (shoulder 0.52, mouth 0.63); map them onto the bean body
-const MAPY = (y: number) => 0.1 + 1.095 * y;
-const rel = (p: Puppet, side: 0 | 1, x: number, y: number) => { const s = SH(p, side); return [x - s.x, MAPY(y) - s.y] as const; };
-function reach(tx: number, ty: number, bendOut: number): [number, number] {
+export const MAPY = (y: number) => 0.1 + 1.095 * y;
+export const rel = (p: Puppet, side: 0 | 1, x: number, y: number) => { const s = SH(p, side); return [x - s.x, MAPY(y) - s.y] as const; };
+export function reach(tx: number, ty: number, bendOut: number): [number, number] {
   const L1 = 0.15, L2 = 0.14;
   const d = clamp(Math.hypot(tx, ty), 0.02, L1 + L2 - 0.001);
   const cph = clamp((d * d - L1 * L1 - L2 * L2) / (2 * L1 * L2), -1, 1);
   const phi = bendOut * Math.acos(cph);
   return [Math.atan2(tx, -ty) - Math.atan2(L2 * Math.sin(phi), L1 + L2 * Math.cos(phi)), phi];
 }
-const mix2 = (a: [number, number], b: [number, number], t: number): [number, number] => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
+export const mix2 = (a: [number, number], b: [number, number], t: number): [number, number] => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
 
 function poseTaster(f: number, Wd: World, cam: THREE.Camera) {
   const T = Wd.taster;

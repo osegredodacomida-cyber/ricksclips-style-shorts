@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { makeCanvas } from "../anim";
 import type { Face, Pose } from "../puppet";
 
-export type Outfit = "taster" | "emperor" | "guard" | "doctor";
+export type Outfit = "taster" | "emperor" | "guard" | "doctor" | "senator";
 export type BeanOpts = {
   outfit: Outfit; height?: number; wide?: number; seed?: number;
   tunic: string; accent: string; hair?: string; moustache?: boolean; stubble?: boolean;
@@ -65,7 +65,7 @@ function drawHead(face: Face, o: BeanOpts): HTMLCanvasElement {
     g.beginPath(); for (let k = 0; k < 6; k++) { const x = cx - 135 + k * 54; g.moveTo(x - 32, cy - ry + 40); g.quadraticCurveTo(x - 4, cy - ry + 112, x + 26, cy - ry + 40); } g.fill();
     for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(cx + sx * (rx - 14), cy - 50, 24, 60, 0, 0, 7); g.fill(); }
   }
-  if (o.outfit === "emperor" || o.outfit === "doctor") { // grey/white curls at the sides, bald top
+  if (o.outfit === "emperor" || o.outfit === "doctor" || o.outfit === "senator") { // grey/white curls at the sides, bald top
     g.fillStyle = o.hair ?? "#9a929e";
     for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(cx + sx * (rx - 18), cy - 70 + k * 42, 30, 0, 7); g.fill(); }
   }
@@ -175,10 +175,10 @@ function drawClothes(o: BeanOpts): HTMLCanvasElement {
     g.fillStyle = "#f4ebd8"; for (let x = 0; x < 1024; x += 150) { g.beginPath(); g.ellipse(x + 40, 470, 9, 9, 0, 0, 7); g.fill(); } // hem stitch dots
     g.fillStyle = INK; g.fillRect(0, 490, 1024, 22 * 0 + 10);
   }
-  if (o.outfit === "emperor") {
+  if (o.outfit === "emperor" || o.outfit === "senator") {
     // purple toga draped from the left shoulder across the body, gold border, gold brooch, white undertunic at the neck
     g.fillStyle = "#f4f1ea"; g.beginPath(); g.moveTo(F - 90, 60); g.lineTo(F + 90, 60); g.lineTo(F, 170); g.closePath(); g.fill(); stroke(5);
-    g.fillStyle = "#e9c24a"; g.beginPath(); g.moveTo(F - 230, 90); g.lineTo(F - 180, 60); g.lineTo(F + 260, 420); g.lineTo(F + 220, 460); g.closePath(); g.fill(); stroke(5);
+    g.fillStyle = o.accent; g.beginPath(); g.moveTo(F - 230, 90); g.lineTo(F - 180, 60); g.lineTo(F + 260, 420); g.lineTo(F + 220, 460); g.closePath(); g.fill(); stroke(5);
     g.fillStyle = "rgba(0,0,0,0.18)"; for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(F - 260 + k * 30, 120 + k * 20); g.quadraticCurveTo(F - 80 + k * 40, 300, F + 120 + k * 40, 512); g.lineWidth = 10; g.strokeStyle = "rgba(0,0,0,0.16)"; g.stroke(); }
     g.fillStyle = "#e9c24a"; g.beginPath(); g.arc(F - 190, 100, 28, 0, 7); g.fill(); stroke(5); g.fillStyle = "#c8262a"; g.beginPath(); g.arc(F - 190, 100, 11, 0, 7); g.fill();
     g.fillStyle = "#e9c24a"; g.fillRect(0, 476, 1024, 24); g.fillStyle = INK; g.fillRect(0, 474, 1024, 4);
